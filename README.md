@@ -1,30 +1,37 @@
-# Dataset Quality Checker
+# 📊 Dataset Quality Checker
 
-Drag-and-drop CSV profiler with missing value analysis, outlier detection,
-class imbalance, SHAP feature importance, and PDF report export.
+A powerful, production-ready data profiling tool that helps you **analyze dataset quality in seconds**.  
+Upload a CSV file and get deep insights including missing values, outliers, class imbalance, feature importance, and a downloadable PDF report.
 
-## Quick start (Docker)
-```bash
-cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env
-docker compose up --build
-# Open http://localhost
-```
+---
 
-## Dev mode (no Docker)
-```bash
-bash scripts/dev.sh
-# Backend: http://localhost:8000/docs
-# Frontend: http://localhost:5173
-```
+## 🚀 Features
 
-## Generate test data
-```bash
-python scripts/seed_sample.py
-# Creates sample_dirty.csv — upload this to test all features
-```
+- 📁 Drag-and-drop CSV upload
+- 🧹 Missing value analysis
+- 📉 Outlier detection (statistical methods)
+- ⚖️ Class imbalance visualization
+- 🧠 SHAP-based feature importance
+- 📊 Interactive charts & dashboards
+- 📄 Export detailed PDF report
+- ⚡ Fast API backend with real-time processing
 
-## Stack
-- **Frontend**: React 18 + Vite + TailwindCSS + Recharts + Zustand
-- **Backend**: FastAPI + pandas + scikit-learn + SHAP + ReportLab
-- **Infra**: Docker Compose + Nginx (same as Disease Prediction System)
+---
+
+
+## 🏗️ Tech Stack
+
+### Frontend
+- React 18
+- Vite
+- Tailwind CSS
+- Recharts
+- Zustand
+
+### Backend
+- FastAPI
+- pandas
+- scikit-learn
+- SHAP
+- ReportLab
+
