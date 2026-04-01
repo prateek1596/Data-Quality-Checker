@@ -72,3 +72,31 @@ class AnalysisResponse(BaseModel):
     correlation: CorrelationResult
     distribution: DistributionResult
     analysis_time_sec: float
+
+
+class CleaningOptions(BaseModel):
+    session_id: str
+    drop_duplicates: bool = False
+    drop_cols_missing_pct: Optional[float] = None   # e.g. 30.0 → drop cols with ≥30% missing
+    impute_strategy: Optional[str] = None           # "median", "mean", "mode", or None
+    cap_outliers: bool = False
+    drop_remaining_missing_rows: bool = False
+
+
+class CleaningLogEntry(BaseModel):
+    operation: str
+    description: str
+    affected: int
+    severity: str   # info | warning | success
+    details: Optional[List[str]] = None
+
+
+class CleaningResponse(BaseModel):
+    original_rows: int
+    original_cols: int
+    cleaned_rows: int
+    cleaned_cols: int
+    missing_before: int
+    missing_after: int
+    log: List[CleaningLogEntry]
+    download_token: str   # used to fetch the CSV

@@ -8,30 +8,30 @@ import ImbalanceCard from '../components/analysis/ImbalanceCard'
 import ShapCard from '../components/analysis/ShapCard'
 import CorrelationHeatmap from '../components/charts/CorrelationHeatmap'
 import DistributionPlot from '../components/charts/DistributionPlot'
+import CleanTab from '../components/analysis/CleanTab'
 import ExportButton from '../components/report/ExportButton'
 
 const TABS = [
   { id: 'overview',     label: '📋 Overview' },
-  { id: 'missing',      label: '🕳 Missing Values' },
+  { id: 'missing',      label: '🕳 Missing' },
   { id: 'outliers',     label: '📍 Outliers' },
   { id: 'imbalance',    label: '⚖️ Imbalance' },
   { id: 'shap',         label: '🧠 SHAP' },
   { id: 'correlation',  label: '🌡 Correlation' },
   { id: 'distribution', label: '📊 Distributions' },
+  { id: 'clean',        label: '✨ Clean & Fix', highlight: true },
 ]
 
 export default function AnalysisPage() {
   const navigate = useNavigate()
-  const { result, activeTab, setActiveTab, uploadStatus } = useAnalysisStore()
+  const { result, activeTab, setActiveTab } = useAnalysisStore()
   const [waited, setWaited] = useState(false)
 
-  // Give store 300ms to hydrate before deciding to redirect
   useEffect(() => {
     const t = setTimeout(() => setWaited(true), 300)
     return () => clearTimeout(t)
   }, [])
 
-  // Still loading / uploading
   if (!result && !waited) {
     return (
       <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -40,7 +40,6 @@ export default function AnalysisPage() {
     )
   }
 
-  // No result — show helpful message instead of blank page
   if (!result) {
     return (
       <div style={{
@@ -50,8 +49,7 @@ export default function AnalysisPage() {
         <div style={{ fontSize: 48 }}>🔬</div>
         <h2 style={{ fontFamily: 'Syne', margin: 0 }}>No analysis result found</h2>
         <p style={{ color: 'var(--muted)', margin: 0, textAlign: 'center', maxWidth: 400 }}>
-          This happens if you navigate directly to /analysis or refreshed the page.
-          Please upload a CSV first.
+          Please upload a CSV from the home page first.
         </p>
         <button
           onClick={() => navigate('/')}
@@ -67,7 +65,7 @@ export default function AnalysisPage() {
     )
   }
 
-  const { missing_values, outliers, imbalance, shap, correlation, distribution, session_id } = result
+  const { missing_values, outliers, imbalance, shap, correlation, session_id } = result
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg)' }}>
@@ -89,15 +87,12 @@ export default function AnalysisPage() {
           >
             ← New file
           </button>
-          <span style={{ fontFamily: 'Syne', fontWeight: 700, fontSize: 16 }}>
-            🔬 DQC
-          </span>
+          <span style={{ fontFamily: 'Syne', fontWeight: 700, fontSize: 16 }}>🔬 DQC</span>
         </div>
         <ExportButton sessionId={session_id} />
       </header>
 
       <div style={{ padding: '1.25rem 1.5rem', maxWidth: 1200, margin: '0 auto', width: '100%' }}>
-        {/* File preview */}
         <FilePreview result={result} />
 
         {/* Quick stats */}
@@ -119,22 +114,19 @@ export default function AnalysisPage() {
         </div>
 
         {/* Tab bar */}
-        <div style={{
-          display: 'flex', gap: 2, overflowX: 'auto',
-          borderBottom: '1px solid var(--border)', marginBottom: 24,
-        }}>
+        <div style={{ display: 'flex', gap: 2, overflowX: 'auto', borderBottom: '1px solid var(--border)', marginBottom: 24 }}>
           {TABS.map(tab => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               style={{
                 padding: '8px 14px', border: 'none', cursor: 'pointer',
-                background: 'none', fontSize: 13, whiteSpace: 'nowrap',
-                fontFamily: 'DM Mono',
+                background: tab.highlight && activeTab !== tab.id ? 'var(--accent-dim)' : 'none',
+                fontSize: 13, whiteSpace: 'nowrap', fontFamily: 'DM Mono',
                 borderBottom: activeTab === tab.id ? '2px solid var(--accent)' : '2px solid transparent',
-                color: activeTab === tab.id ? 'var(--accent)' : 'var(--muted)',
+                color: activeTab === tab.id ? 'var(--accent)' : tab.highlight ? 'var(--accent)' : 'var(--muted)',
                 fontWeight: activeTab === tab.id ? 600 : 400,
-                marginBottom: -1,
+                marginBottom: -1, borderRadius: tab.highlight ? '6px 6px 0 0' : 0,
               }}
             >
               {tab.label}
@@ -202,50 +194,40 @@ export default function AnalysisPage() {
                   💡 {imbalance.recommendation}
                 </div>
               )}
+
+              {/* Quick action to Clean tab */}
+              <div style={{
+                marginTop: 24, padding: '16px 20px', borderRadius: 10,
+                border: '1px dashed var(--accent)', background: 'var(--accent-dim)',
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12,
+              }}>
+                <div>
+                  <div style={{ fontFamily: 'Syne', fontWeight: 700, fontSize: 14 }}>Ready to clean this dataset?</div>
+                  <div style={{ color: 'var(--muted)', fontSize: 12, marginTop: 2 }}>
+                    Apply fixes and download a clean CSV in one click
+                  </div>
+                </div>
+                <button
+                  onClick={() => setActiveTab('clean')}
+                  style={{
+                    padding: '8px 18px', borderRadius: 8, border: 'none',
+                    background: 'var(--accent)', color: 'white',
+                    fontFamily: 'Syne', fontWeight: 600, fontSize: 13, cursor: 'pointer',
+                  }}
+                >
+                  ✨ Go to Clean & Fix →
+                </button>
+              </div>
             </div>
           )}
 
-          {activeTab === 'missing' && (
-            <div>
-              <h2 style={{ fontFamily: 'Syne', marginTop: 0, fontSize: 20 }}>Missing Values</h2>
-              <MissingValueCard data={missing_values} />
-            </div>
-          )}
-
-          {activeTab === 'outliers' && (
-            <div>
-              <h2 style={{ fontFamily: 'Syne', marginTop: 0, fontSize: 20 }}>Outlier Detection</h2>
-              <OutlierCard data={outliers} />
-            </div>
-          )}
-
-          {activeTab === 'imbalance' && (
-            <div>
-              <h2 style={{ fontFamily: 'Syne', marginTop: 0, fontSize: 20 }}>Class Imbalance</h2>
-              <ImbalanceCard data={imbalance} />
-            </div>
-          )}
-
-          {activeTab === 'shap' && (
-            <div>
-              <h2 style={{ fontFamily: 'Syne', marginTop: 0, fontSize: 20 }}>SHAP Feature Importance</h2>
-              <ShapCard data={shap} />
-            </div>
-          )}
-
-          {activeTab === 'correlation' && (
-            <div>
-              <h2 style={{ fontFamily: 'Syne', marginTop: 0, fontSize: 20 }}>Correlation Matrix</h2>
-              <CorrelationHeatmap data={correlation} />
-            </div>
-          )}
-
-          {activeTab === 'distribution' && (
-            <div>
-              <h2 style={{ fontFamily: 'Syne', marginTop: 0, fontSize: 20 }}>Column Distributions</h2>
-              <DistributionPlot data={distribution} />
-            </div>
-          )}
+          {activeTab === 'missing'      && <div><h2 style={{ fontFamily: 'Syne', marginTop: 0, fontSize: 20 }}>Missing Values</h2><MissingValueCard data={missing_values} /></div>}
+          {activeTab === 'outliers'     && <div><h2 style={{ fontFamily: 'Syne', marginTop: 0, fontSize: 20 }}>Outlier Detection</h2><OutlierCard data={outliers} /></div>}
+          {activeTab === 'imbalance'    && <div><h2 style={{ fontFamily: 'Syne', marginTop: 0, fontSize: 20 }}>Class Imbalance</h2><ImbalanceCard data={imbalance} /></div>}
+          {activeTab === 'shap'         && <div><h2 style={{ fontFamily: 'Syne', marginTop: 0, fontSize: 20 }}>SHAP Feature Importance</h2><ShapCard data={shap} /></div>}
+          {activeTab === 'correlation'  && <div><h2 style={{ fontFamily: 'Syne', marginTop: 0, fontSize: 20 }}>Correlation Matrix</h2><CorrelationHeatmap data={correlation} /></div>}
+          {activeTab === 'distribution' && <div><h2 style={{ fontFamily: 'Syne', marginTop: 0, fontSize: 20 }}>Column Distributions</h2><DistributionPlot data={result.distribution} /></div>}
+          {activeTab === 'clean'        && <div><h2 style={{ fontFamily: 'Syne', marginTop: 0, fontSize: 20 }}>Clean & Fix Dataset</h2><p style={{ color: 'var(--muted)', fontSize: 13, marginTop: -8, marginBottom: 20 }}>Select operations, preview the change log, then download your cleaned CSV.</p><CleanTab /></div>}
         </div>
       </div>
     </div>
